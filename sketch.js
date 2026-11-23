@@ -13,7 +13,7 @@ const setup = function () {
             maxHeight: 100,
         },
         config: {
-            attempts: 100,
+            attempts: 2,
         },
     };
 
@@ -21,7 +21,7 @@ const setup = function () {
 
     r.SetTraceLogLevel(r.LOG_NONE);
     r.InitWindow(world.screen.width, world.screen.height, "TITLE");
-    r.SetTargetFPS(5);
+    r.SetTargetFPS(10);
 
     return world;
 };
