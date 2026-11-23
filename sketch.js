@@ -1,5 +1,5 @@
 const r = require("raylib");
-
+const g = require("./geometry");
 const setup = function () {
     const world = {
         screen: {
@@ -12,7 +12,12 @@ const setup = function () {
             minHeight: 40,
             maxHeight: 100,
         },
+        config: {
+            attempts: 100,
+        },
     };
+
+    world.config.rooms = initializeRandomRects(world);
 
     r.SetTraceLogLevel(r.LOG_NONE);
     r.InitWindow(world.screen.width, world.screen.height, "TITLE");
@@ -25,28 +30,50 @@ const isRunning = function () {
     return !r.WindowShouldClose();
 };
 
-const getRandom = function (start, limit) {
-    return start + Math.floor(Math.random() * (limit - start));
-};
-
-const generateRandomRect = function (screen, room) {
-    const rectWidth = getRandom(room.minWidth, room.maxWidth);
-    const rectHeight = getRandom(room.minHeight, room.maxHeight);
+const generateRandomRect = function ({ screen, room }) {
+    const rectWidth = g.getRandom(room.minWidth, room.maxWidth);
+    const rectHeight = g.getRandom(room.minHeight, room.maxHeight);
 
     return {
-        x: getRandom(0, screen.width - rectWidth),
-        y: getRandom(0, screen.height - rectHeight),
+        x: g.getRandom(0, screen.width - rectWidth),
+        y: g.getRandom(0, screen.height - rectHeight),
         width: rectWidth,
         height: rectHeight,
     };
 };
 
+const isCollidingWithExisting = function (randomRect, randomRects) {
+    for (const rect of randomRects) {
+        if (g.detectCollision(randomRect, rect)) return true;
+    }
+    return false;
+};
+
+const initializeRandomRects = function ({ screen, room, config }) {
+    const { attempts } = config;
+    const randomRects = [];
+
+    for (let i = 0; i < attempts; i++) {
+        const randomRect = generateRandomRect({ screen, room });
+        if (isCollidingWithExisting(randomRect, randomRects)) {
+            continue;
+        }
+        randomRects.push(randomRect);
+    }
+    return randomRects;
+};
+
+const drawRooms = function ({ config }) {
+    for (const room of config.rooms) {
+        r.DrawRectangleRec(room, r.RED);
+    }
+};
+
 const draw = function (world) {
     r.BeginDrawing();
     r.ClearBackground(r.BLACK);
-    const rect = generateRandomRect(world.screen, world.room);
 
-    r.DrawRectangleRec(rect, r.RED);
+    drawRooms(world);
 
     r.EndDrawing();
 };
