@@ -24,8 +24,9 @@ function setup() {
             palette: {
                 0: r.BLACK,
                 1: r.WHITE,
+                2: r.RED,
             },
-            attempts: 100,
+            attempts: 50,
             roomDimensions: {
                 min: 3,
                 max: 9,
