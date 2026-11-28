@@ -34,10 +34,7 @@ function setup() {
         },
     };
 
-    world.config.dungeonGrid = dungeon.generateDungeon(
-        world.grid,
-        world.config,
-    );
+    world.config.dungeonGrid = dungeon.generateDungeon(world);
 
     world.screen = getScreenSize(world.config);
 
