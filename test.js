@@ -1,59 +1,90 @@
-const screen = {
-    width: 500,
-    height: 500,
+const initializeDungeonMap = function ({ width, height }) {
+    const dungeon = [];
+
+    for (let y = 0; y < height; y++) {
+        const dungeonRow = [];
+        for (let x = 0; x < width; x++) {
+            dungeonRow.push(0);
+        }
+        dungeon.push(dungeonRow);
+    }
+
+    return dungeon;
 };
 
-const room = {
-    maxWidth: 100,
-    maxHeight: 100,
+const getRectDimension = function () {
+    const minLength = 3;
+    const maxLength = 5;
+
+    const dimension =
+        minLength + Math.floor(Math.random() * (maxLength - minLength));
+
+    return dimension % 2 === 0 ? dimension + 1 : dimension;
 };
 
-const getRandom = function (limit) {
-    return Math.floor(Math.random() * limit);
-};
-
-const generateRandomRect = function (screen, room) {
-    const rectWidth = getRandom(room.maxWidth);
-    const rectHeight = getRandom(room.maxHeight);
-
+const getRoomDimensions = function () {
     return {
-        x: getRandom(screen.width - rectWidth),
-        y: getRandom(screen.height - rectHeight),
-        width: rectWidth,
-        height: rectHeight,
+        width: getRectDimension(),
+        height: getRectDimension(),
     };
 };
 
-const findPath = function (screen, { width, height, path }, dest, x, y) {
-    if (!isWithinBounds(screen, { x, y })) return false;
-    if (g.detectCollision({ x, y, width, height }, dest, 0)) return true;
+const getPlacementCoordinate = function (dungeonDimension, roomDimension) {
+    const coordinate =
+        1 + Math.floor(Math.random() * (dungeonDimension - roomDimension));
+    return coordinate % 2 === 0 ? coordinate - 1 : coordinate;
+};
 
-    path.push({ x, y });
-    const directions = [
-        { x: 0, y: -1 },
-        { x: 0, y: 1 },
-        { x: -1, y: 0 },
-        { x: 1, y: 0 },
-    ];
+const getPlacementCoordinates = function (dungeon, room) {
+    const dungeonWidth = dungeon[0].length;
+    const dungeonHeight = dungeon.length;
 
-    for (const direction of directions) {
-        const nextX = direction.x * width + x;
-        const nextY = direction.y * height + y;
+    return {
+        x: getPlacementCoordinate(dungeonWidth, room.width),
+        y: getPlacementCoordinate(dungeonHeight, room.height),
+    };
+};
 
-        const result = findPath(
-            screen,
-            { width, height, path },
-            dest,
-            nextX,
-            nextY,
-        );
-        if (result) {
-            return true;
+const checkRoomOverlap = function (dungeon, room, placement) {
+    for (let y = 0; y < room.height; y++) {
+        for (let x = 0; x < room.width; x++) {
+            if (dungeon[placement.y + y][placement.x + x]) return true;
         }
-        path.pop();
     }
     return false;
 };
 
+const placeRoom = function (dungeon, room, placement) {
+    for (let y = 0; y < room.height; y++) {
+        for (let x = 0; x < room.width; x++) {
+            dungeon[placement.y + y][placement.x + x] = 1;
+        }
+    }
+};
 
-console.log(generateRandomRect(screen, room));
+const placeRooms = function (dungeon, attempts) {
+    for (let i = 0; i < attempts; i++) {
+        const room = getRoomDimensions();
+        const placement = getPlacementCoordinates(dungeon, room);
+
+        if (checkRoomOverlap(dungeon, room, placement)) {
+            continue;
+        }
+        placeRoom(dungeon, room, placement);
+    }
+};
+
+const main = function () {
+    const dungeonDimensions = {
+        width: 9,
+        height: 9,
+    };
+    const attempts = 5;
+    const dungeon = initializeDungeonMap(dungeonDimensions);
+
+    placeRooms(dungeon, attempts);
+
+    console.table(dungeon);
+};
+
+main();

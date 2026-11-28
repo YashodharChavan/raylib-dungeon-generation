@@ -1,79 +1,77 @@
 const r = require("raylib");
-const g = require("./geometry");
-const setup = function () {
+const dungeon = require("./dungeon");
+
+const getScreenSize = function (config) {
+    const { dungeonGrid, cellSize } = config;
+    const dungeonWidth = dungeonGrid[0].length;
+    const dungeonHeight = dungeonGrid.length;
+
+    return {
+        width: dungeonWidth * cellSize,
+        height: dungeonHeight * cellSize,
+    };
+};
+
+function setup() {
     const world = {
-        screen: {
-            width: 600,
-            height: 500,
-        },
-        room: {
-            minWidth: 40,
-            maxWidth: 100,
-            minHeight: 40,
-            maxHeight: 100,
+        screen: {},
+        grid: {
+            width: 51,
+            height: 51,
         },
         config: {
-            attempts: 2,
+            cellSize: 10,
+            palette: {
+                0: r.BLACK,
+                1: r.WHITE,
+            },
+            attempts: 100,
+            roomDimensions: {
+                min: 3,
+                max: 9,
+            },
         },
     };
 
-    world.config.rooms = initializeRandomRects(world);
+    world.config.dungeonGrid = dungeon.generateDungeon(
+        world.grid,
+        world.config,
+    );
+
+    world.screen = getScreenSize(world.config);
 
     r.SetTraceLogLevel(r.LOG_NONE);
-    r.InitWindow(world.screen.width, world.screen.height, "TITLE");
-    r.SetTargetFPS(10);
+    r.InitWindow(world.screen.width, world.screen.height, "DUNGEON GENERATION");
+    r.SetTargetFPS(60);
 
     return world;
-};
+}
 
 const isRunning = function () {
     return !r.WindowShouldClose();
 };
 
-const generateRandomRect = function ({ screen, room }) {
-    const rectWidth = g.getRandom(room.minWidth, room.maxWidth);
-    const rectHeight = g.getRandom(room.minHeight, room.maxHeight);
+function drawDungeon(config) {
+    const { cellSize, palette, dungeonGrid } = config;
+    const dungeonWidth = dungeonGrid[0].length;
+    const dungeonHeight = dungeonGrid.length;
 
-    return {
-        x: g.getRandom(0, screen.width - rectWidth),
-        y: g.getRandom(0, screen.height - rectHeight),
-        width: rectWidth,
-        height: rectHeight,
-    };
-};
+    for (let y = 0; y < dungeonHeight; y++) {
+        for (let x = 0; x < dungeonWidth; x++) {
+            const posX = x * cellSize;
+            const posY = y * cellSize;
+            const color = palette[dungeonGrid[y][x]];
 
-const isCollidingWithExisting = function (randomRect, randomRects) {
-    for (const rect of randomRects) {
-        if (g.detectCollision(randomRect, rect)) return true;
-    }
-    return false;
-};
-
-const initializeRandomRects = function ({ screen, room, config }) {
-    const { attempts } = config;
-    const randomRects = [];
-
-    for (let i = 0; i < attempts; i++) {
-        const randomRect = generateRandomRect({ screen, room });
-        if (isCollidingWithExisting(randomRect, randomRects)) {
-            continue;
+            r.DrawRectangle(posX, posY, cellSize, cellSize, color);
         }
-        randomRects.push(randomRect);
     }
-    return randomRects;
-};
-
-const drawRooms = function ({ config }) {
-    for (const room of config.rooms) {
-        r.DrawRectangleRec(room, r.RED);
-    }
-};
+}
 
 const draw = function (world) {
     r.BeginDrawing();
     r.ClearBackground(r.BLACK);
 
-    drawRooms(world);
+    drawDungeon(world.config);
 
     r.EndDrawing();
 };
