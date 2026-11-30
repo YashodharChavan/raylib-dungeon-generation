@@ -119,18 +119,10 @@ const shuffle = function (array) {
     return result;
 };
 
-const carveCorridors = function (
-    dungeon,
-    row,
-    col,
-    visited,
-    rooms,
-    connections,
-) {
-    if (visited[row][col]) return;
+const carveCorridors = function (dungeon, row, col, rooms, connections) {
+    if (dungeon[row][col]) return;
 
     dungeon[row][col] = CORRIDOR;
-    visited[row][col] = CORRIDOR;
 
     const directions = shuffle([
         { x: 0, y: 2 },
@@ -144,7 +136,6 @@ const carveCorridors = function (
         const nextCol = col + x;
 
         if (!isCellWithinBounds(dungeon, nextRow, nextCol)) continue;
-        if (visited[nextRow][nextCol]) continue;
 
         const wallRow = row + y / 2;
         const wallCol = col + x / 2;
@@ -158,12 +149,11 @@ const carveCorridors = function (
         }
         dungeon[wallRow][wallCol] = 1;
 
-        carveCorridors(dungeon, nextRow, nextCol, visited, rooms, connections);
+        carveCorridors(dungeon, nextRow, nextCol, rooms, connections);
     }
 };
 
-const generateCorridors = function (dungeon, dungeonDimension, rooms) {
-    const visited = initializeDungeonMap(dungeonDimension);
+const generateCorridors = function (dungeon, rooms) {
     const connections = [];
 
     for (let i = 0; i < rooms.length; i++) {
@@ -173,14 +163,7 @@ const generateCorridors = function (dungeon, dungeonDimension, rooms) {
     for (let startRow = 1; startRow < dungeon.length; startRow += 2) {
         for (let startCol = 1; startCol < dungeon[0].length; startCol += 2) {
             if (dungeon[startRow][startCol]) continue;
-            carveCorridors(
-                dungeon,
-                startRow,
-                startCol,
-                visited,
-                rooms,
-                connections,
-            );
+            carveCorridors(dungeon, startRow, startCol, rooms, connections);
         }
     }
 };
@@ -232,7 +215,7 @@ const generateDungeon = function ({ grid, config }) {
     const dungeon = initializeDungeonMap(grid);
     const rooms = placeRooms(dungeon, roomDimensions, attempts);
 
-    generateCorridors(dungeon, grid, rooms);
+    generateCorridors(dungeon, rooms);
     removeDeadEnds(dungeon);
 
     return dungeon;
