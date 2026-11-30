@@ -140,7 +140,7 @@ const carveCorridors = function (dungeon, row, col, rooms, connections) {
         const wallRow = row + y / 2;
         const wallCol = col + x / 2;
 
-        if (dungeon[nextRow][nextCol] === ROOM) {
+        if (dungeon[nextRow][nextCol]) {
             const roomId = findRoom(rooms, nextRow, nextCol);
             if (connections[roomId] || roomId === -1) continue;
             dungeon[wallRow][wallCol] = 1;
