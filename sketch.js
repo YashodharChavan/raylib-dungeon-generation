@@ -1,7 +1,7 @@
 const r = require("raylib");
 const dungeon = require("./dungeon");
 
-const getScreenSize = function (config) {
+const getScreenSize = (config) => {
     const { dungeonGrid, cellSize } = config;
     const dungeonWidth = dungeonGrid[0].length;
     const dungeonHeight = dungeonGrid.length;
@@ -12,7 +12,7 @@ const getScreenSize = function (config) {
     };
 };
 
-function setup() {
+const setup = () => {
     const world = {
         screen: {},
         grid: {
@@ -43,13 +43,13 @@ function setup() {
     r.SetTargetFPS(60);
 
     return world;
-}
+};
 
-const isRunning = function () {
+const isRunning = () => {
     return !r.WindowShouldClose();
 };
 
-function drawDungeon(config) {
+const drawDungeon = (config) => {
     const { cellSize, palette, dungeonGrid } = config;
     const dungeonWidth = dungeonGrid[0].length;
     const dungeonHeight = dungeonGrid.length;
@@ -63,9 +63,9 @@ function drawDungeon(config) {
             r.DrawRectangle(posX, posY, cellSize, cellSize, color);
         }
     }
-}
+};
 
-const draw = function (world) {
+const draw = (world) => {
     r.BeginDrawing();
     r.ClearBackground(r.BLACK);
 
@@ -74,9 +74,9 @@ const draw = function (world) {
     r.EndDrawing();
 };
 
-const update = function (world) {};
+const update = (world) => {};
 
-const tearDown = function () {
+const tearDown = () => {
     r.CloseWindow();
 };
 

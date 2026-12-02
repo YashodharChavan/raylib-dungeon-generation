@@ -2,7 +2,7 @@ const WALL = 0;
 const CORRIDOR = 1;
 const ROOM = 2;
 
-const initializeDungeonMap = function ({ width, height }) {
+const initializeDungeonMap = ({ width, height }) => {
     const dungeon = [];
 
     for (let y = 0; y < height; y++) {
@@ -16,7 +16,7 @@ const initializeDungeonMap = function ({ width, height }) {
     return dungeon;
 };
 
-const getRectDimension = function (roomDimensions) {
+const getRectDimension = (roomDimensions) => {
     const { min, max } = roomDimensions;
 
     const dimension = min + Math.floor(Math.random() * (max - min));
@@ -24,20 +24,20 @@ const getRectDimension = function (roomDimensions) {
     return dimension % 2 === 0 ? dimension + 1 : dimension;
 };
 
-const getRoomDimensions = function (dimension) {
+const getRoomDimensions = (dimension) => {
     return {
         width: getRectDimension(dimension),
         height: getRectDimension(dimension),
     };
 };
 
-const getPlacementCoordinate = function (dungeonDimension, roomDimension) {
+const getPlacementCoordinate = (dungeonDimension, roomDimension) => {
     const coordinate =
         1 + Math.floor(Math.random() * (dungeonDimension - roomDimension));
     return coordinate % 2 === 0 ? coordinate - 1 : coordinate;
 };
 
-const getPlacementCoordinates = function (dungeon, room) {
+const getPlacementCoordinates = (dungeon, room) => {
     const dungeonWidth = dungeon[0].length;
     const dungeonHeight = dungeon.length;
 
@@ -47,7 +47,7 @@ const getPlacementCoordinates = function (dungeon, room) {
     };
 };
 
-const checkRoomOverlap = function (dungeon, room, placement) {
+const checkRoomOverlap = (dungeon, room, placement) => {
     for (let y = 0; y < room.height; y++) {
         for (let x = 0; x < room.width; x++) {
             if (dungeon[placement.y + y][placement.x + x]) return true;
@@ -56,7 +56,7 @@ const checkRoomOverlap = function (dungeon, room, placement) {
     return false;
 };
 
-const placeRoom = function (dungeon, room, placement) {
+const placeRoom = (dungeon, room, placement) => {
     for (let y = 0; y < room.height; y++) {
         for (let x = 0; x < room.width; x++) {
             dungeon[placement.y + y][placement.x + x] = ROOM;
@@ -64,7 +64,7 @@ const placeRoom = function (dungeon, room, placement) {
     }
 };
 
-const placeRooms = function (dungeon, roomDimensions, attempts) {
+const placeRooms = (dungeon, roomDimensions, attempts) => {
     const rooms = [];
     let ids = 0;
     for (let i = 0; i < attempts; i++) {
@@ -82,14 +82,14 @@ const placeRooms = function (dungeon, roomDimensions, attempts) {
     return rooms;
 };
 
-const isCellWithinBounds = function (mazeGrid, row, col) {
+const isCellWithinBounds = (mazeGrid, row, col) => {
     const mazeRow = mazeGrid.length;
     const mazeCol = mazeGrid[0].length;
 
     return row > 0 && col > 0 && row < mazeRow - 1 && col < mazeCol - 1;
 };
 
-const findRoom = function (rooms, row, col) {
+const findRoom = (rooms, row, col) => {
     for (const room of rooms) {
         if (
             room.x <= col &&
@@ -104,11 +104,11 @@ const findRoom = function (rooms, row, col) {
     return -1;
 };
 
-const getRandom = function (limit) {
+const getRandom = (limit) => {
     return Math.floor(Math.random() * limit);
 };
 
-const shuffle = function (array) {
+const shuffle = (array) => {
     const result = [...array];
 
     for (let i = result.length - 1; i > 0; i--) {
@@ -119,7 +119,7 @@ const shuffle = function (array) {
     return result;
 };
 
-const carveCorridors = function (dungeon, row, col, rooms, connections) {
+const carveCorridors = (dungeon, row, col, rooms, connections) => {
     if (dungeon[row][col]) return;
 
     dungeon[row][col] = CORRIDOR;
@@ -153,7 +153,7 @@ const carveCorridors = function (dungeon, row, col, rooms, connections) {
     }
 };
 
-const generateCorridors = function (dungeon, rooms) {
+const generateCorridors = (dungeon, rooms) => {
     const connections = [];
 
     for (let i = 0; i < rooms.length; i++) {
@@ -168,7 +168,7 @@ const generateCorridors = function (dungeon, rooms) {
     }
 };
 
-const removeDeadEnds = function (dungeon) {
+const removeDeadEnds = (dungeon) => {
     const directions = [
         { x: 0, y: -1 },
         { x: 0, y: 1 },
@@ -209,7 +209,7 @@ const removeDeadEnds = function (dungeon) {
     return dungeon;
 };
 
-const generateDungeon = function ({ grid, config }) {
+const generateDungeon = ({ grid, config }) => {
     const { roomDimensions, attempts } = config;
 
     const dungeon = initializeDungeonMap(grid);

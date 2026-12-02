@@ -1,36 +1,36 @@
-const square = function (x) {
+const square = (x) => {
     return x * x;
 };
 
-const cartesianDistance = function (x1, y1, x2, y2) {
+const cartesianDistance = (x1, y1, x2, y2) => {
     return (square(x2 - x1) + square(y2 - y1)) ** 0.5;
 };
 
-const getCenterOffset = function (parentDimension, childDimension) {
+const getCenterOffset = (parentDimension, childDimension) => {
     return (parentDimension - childDimension) / 2;
 };
 
-const toRadians = function (degrees) {
+const toRadians = (degrees) => {
     return (degrees * Math.PI) / 180;
 };
 
-const toDegrees = function (radians) {
+const toDegrees = (radians) => {
     return (radians * 180) / Math.PI;
 };
 
-const getXOnCircle = function (originX, radius, theta) {
+const getXOnCircle = (originX, radius, theta) => {
     return originX + radius * Math.cos(toRadians(theta));
 };
 
-const getYOnCircle = function (originY, radius, theta) {
+const getYOnCircle = (originY, radius, theta) => {
     return originY + radius * Math.sin(toRadians(theta));
 };
 
-const getRandom = function (start, limit) {
+const getRandom = (start, limit) => {
     return start + Math.floor(Math.random() * (limit - start));
 };
 
-const detectCollision = function (rect1, rect2, padding = 20) {
+const detectCollision = (rect1, rect2, padding = 20) => {
     const r1 = {
         left: rect1.x,
         right: rect1.x + rect1.width,
